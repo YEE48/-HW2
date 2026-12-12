@@ -124,7 +124,7 @@ jobs:
 
       - name: Deploy Blue-Green and continuously verify port 8000
         shell: powershell
-        run: .\deploy\blue-green-deploy.ps1
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\blue-green-deploy.ps1
 
       - name: Publish deployment evidence
         if: ${{ always() }}
