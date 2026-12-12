@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -7,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+APP_VERSION = os.getenv("APP_VERSION", "dev")
 
 app = FastAPI(title="TypeSprint", version="1.0.0")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -19,7 +21,7 @@ async def index() -> FileResponse:
 
 @app.get("/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok", "service": "typesprint"}
+    return {"status": "ok", "service": "typesprint", "version": APP_VERSION}
 
 
 if __name__ == "__main__":

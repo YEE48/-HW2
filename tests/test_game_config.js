@@ -23,12 +23,15 @@ assert(config.easy.spawnInterval > config.normal.spawnInterval, "Easy must spawn
 assert(config.hard.spawnInterval < config.normal.spawnInterval, "Hard must spawn more often");
 
 const appSource = fs.readFileSync(path.join(root, "static", "app.js"), "utf8");
+const apiSource = fs.readFileSync(path.join(root, "main.py"), "utf8");
 assert(appSource.includes("GAME_SPEED(game.difficulty, Math.random())"));
 assert(appSource.includes("setInterval(spawnWord, settings.spawnInterval)"));
 assert(appSource.includes('difficulty: "normal"'));
 assert(appSource.includes("game.score += 10"));
 assert(appSource.includes("game.lives -= 1"));
 assert(appSource.includes("game.time = 60"));
+assert(apiSource.includes("APP_VERSION = os.getenv(\"APP_VERSION\", \"dev\")"));
+assert(apiSource.includes('"version": APP_VERSION'));
 
 const result = {
   encoding: "UTF-8",
