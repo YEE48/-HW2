@@ -58,6 +58,14 @@ function Get-ContainerImage {
     return ([string](Invoke-Docker @('inspect', '--format', '{{.Config.Image}}', $Name))).Trim()
 }
 
+function Get-RunningContainerId {
+    param([Parameter(Mandatory = $true)][string]$Name)
+
+    $first = Invoke-Docker @('ps', '--quiet', '--filter', "name=^/$Name$") | Select-Object -First 1
+    if ([string]::IsNullOrWhiteSpace([string]$first)) { return '' }
+    return ([string]$first).Trim()
+}
+
 function Ensure-Network {
     $networks = @(Invoke-Docker @('network', 'ls', '--format', '{{.Name}}'))
     if ($networks -notcontains $networkName) {
@@ -66,6 +74,13 @@ function Ensure-Network {
 }
 
 function Get-ActiveColor {
+    $blueId = Get-RunningContainerId -Name 'typing-defense-blue'
+    $greenId = Get-RunningContainerId -Name 'typing-defense-green'
+
+    if ($blueId -and -not $greenId) { return 'blue' }
+    if ($greenId -and -not $blueId) { return 'green' }
+    if (-not $blueId -and -not $greenId) { return '' }
+
     $configOutput = (& docker exec $routerName nginx -T 2>$null | Out-String)
     if ($LASTEXITCODE -ne 0) { return '' }
 
@@ -399,7 +414,7 @@ catch {
 }
 finally {
     Stop-ContinuousProbe
-    $records = Read-ProbeRecords
+    $records = @(Read-ProbeRecords)
     $metrics = @(
         (Get-PhaseMetrics -PhaseName 'before' -Records $records)
         (Get-PhaseMetrics -PhaseName 'during' -Records $records)
