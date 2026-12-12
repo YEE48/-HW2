@@ -113,7 +113,11 @@ http {
 }
 "@
 
-    Set-Content -LiteralPath $routerConfigPath -Value $config -Encoding UTF8
+    # Windows PowerShell 5.1 writes a UTF-8 BOM for Set-Content -Encoding UTF8.
+    # Nginx treats that BOM as part of the first directive name, so write the
+    # temporary config explicitly as UTF-8 without a BOM.
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($routerConfigPath, $config, $utf8NoBom)
 }
 
 function Switch-Router {
